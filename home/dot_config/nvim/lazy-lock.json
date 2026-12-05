@@ -18,7 +18,7 @@
   "git-conflict.nvim": { "branch": "main", "commit": "a1badcd070d176172940eb55d9d59029dad1c5a6" },
   "git-dev.nvim": { "branch": "master", "commit": "727c9526a7fcbf980aa1bb2caf2383c74a543093" },
   "gitlab.nvim": { "branch": "develop", "commit": "0228b3b9aad2bf091fc72534c23a2751e7d649de" },
-  "gitsigns.nvim": { "branch": "main", "commit": "68ba77c0a12f4b9527fa74fb6be9a34358a88bf3" },
+  "gitsigns.nvim": { "branch": "main", "commit": "3a807e2df9b8cf65997d49d41842d6229b484eed" },
   "glance.nvim": { "branch": "master", "commit": "5a8eab1c1c48bfa19a33b556328a3c553138366e" },
   "grug-far.nvim": { "branch": "main", "commit": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e" },
   "langmapper.nvim": { "branch": "main", "commit": "a7b3e66d1ed624c7ebda6b652993a37797830298" },
@@ -90,5 +90,5 @@
   "volt": { "branch": "main", "commit": "4351c5cd790a0d39491c4d5c75dd62d7db3d3414" },
   "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" },
   "yanky.nvim": { "branch": "main", "commit": "edcbe0f6d693b9e7860626094f886a2d79cfe63b" },
-  "yazi.nvim": { "branch": "main", "commit": "edb8d0563690b931fb9c3dfdee9d15c6b7a607a7" }
+  "yazi.nvim": { "branch": "main", "commit": "74f4d61cd65467baf5e99f20f741271cfb827125" }
 }
