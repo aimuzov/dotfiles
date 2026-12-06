@@ -1,4 +1,4 @@
-{{ range $i := until 7 -}}
+{{ range $i := list 0 3 4 5 6 -}}
 {{ keepassxcAttribute "SSH_HOST" (printf "VPS-%d" $i) }}	aleshavpnov-vps-{{ $i }}
 {{ end -}}
 {{ keepassxcAttribute "SSH_HOST" "VPS-SITE" }}	aleshavpnov-vps-site
