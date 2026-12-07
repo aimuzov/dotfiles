@@ -19,7 +19,7 @@ manage = true
 app = "Happ"
 manage = false
 
-# Numbers follow alt-1 ... alt-=, so the order here is the order of the hotkeys.
+# Numbers follow ctrl-alt-1 ... ctrl-alt-=, so the order here is the order of the hotkeys.
 
 [[workspace]]
 name = "Code"
@@ -131,23 +131,23 @@ blacklist = ["LayerX", "loginwindow", "screensaver"]
 "rcmd - 0x1b" = { send = "f11" }
 "rcmd - 0x18" = { send = "f12" }
 
-"alt - 1" = "workspace focus 1"
-"alt - 2" = "workspace focus 2"
-"alt - 3" = "workspace focus 3"
-"alt - 4" = "workspace focus 4"
-"alt - 5" = "workspace focus 5"
-"alt - 6" = "workspace focus 6"
-"alt - 7" = "workspace focus 7"
-"alt - 8" = "workspace focus 8"
-"alt - 9" = "workspace focus 9"
-"alt - 0" = "workspace focus 10"
-"alt - 0x1b" = "workspace focus 11"
-"alt - 0x18" = "workspace focus 12"
+"ctrl + alt - 1" = "workspace focus 1"
+"ctrl + alt - 2" = "workspace focus 2"
+"ctrl + alt - 3" = "workspace focus 3"
+"ctrl + alt - 4" = "workspace focus 4"
+"ctrl + alt - 5" = "workspace focus 5"
+"ctrl + alt - 6" = "workspace focus 6"
+"ctrl + alt - 7" = "workspace focus 7"
+"ctrl + alt - 8" = "workspace focus 8"
+"ctrl + alt - 9" = "workspace focus 9"
+"ctrl + alt - 0" = "workspace focus 10"
+"ctrl + alt - 0x1b" = "workspace focus 11"
+"ctrl + alt - 0x18" = "workspace focus 12"
 
-"alt - h" = "window focus west"
-"alt - j" = "window focus south"
-"alt - k" = "window focus north"
-"alt - l" = "window focus east"
+"ctrl + alt - h" = "window focus west"
+"ctrl + alt - j" = "window focus south"
+"ctrl + alt - k" = "window focus north"
+"ctrl + alt - l" = "window focus east"
 
 # Entering a mode works from any mode.
 [hotkeys.global]
@@ -155,7 +155,7 @@ blacklist = ["LayerX", "loginwindow", "screensaver"]
 "cmd + ctrl - 0x29" = { mode = "command" }
 
 # Stays on until Esc. hjkl is the direction, the modifier the verb: none focuses, shift moves,
-# ctrl resizes, alt stacks.
+# ctrl resizes, ctrl+alt stacks.
 [hotkeys.mode.window]
 "escape" = { mode = "default" }
 "ctrl - 0x21" = { mode = "default" }
@@ -171,10 +171,10 @@ blacklist = ["LayerX", "loginwindow", "screensaver"]
 "ctrl - j" = "window resize bottom 20 || window resize top 20"
 "ctrl - k" = "window resize bottom -20 || window resize top -20"
 "ctrl - l" = "window resize right 20 || window resize left 20"
-"alt - h" = "window stack west"
-"alt - j" = "window stack south"
-"alt - k" = "window stack north"
-"alt - l" = "window stack east"
+"ctrl + alt - h" = "window stack west"
+"ctrl + alt - j" = "window stack south"
+"ctrl + alt - k" = "window stack north"
+"ctrl + alt - l" = "window stack east"
 "n" = "window focus stack-next"
 "p" = "window focus stack-prev"
 "u" = "window unstack"
