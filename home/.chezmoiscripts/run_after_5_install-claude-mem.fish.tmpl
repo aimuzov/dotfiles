@@ -6,7 +6,6 @@ if set -q CODEX_HOME; and test -n "$CODEX_HOME"
     set codex_dir "$CODEX_HOME"
 end
 
-# chezmoi manages hooks.json; restore the installer-owned hooks after applying it.
 if test -x "$HOME/.local/bin/claude-mem"; and test -f "$codex_dir/hooks.json"; and test -f "$HOME/.claude-mem/settings.json"
     if $mise exec -- jq -e '.CLAUDE_MEM_PROVIDER == "codex"' "$HOME/.claude-mem/settings.json" >/dev/null
         if $mise exec -- jq -e 'any(.hooks.PostToolUse[]?.hooks[]?; (.command // "") | endswith(" hook codex observation"))' "$codex_dir/hooks.json" >/dev/null
