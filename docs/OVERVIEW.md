@@ -50,7 +50,6 @@ All paths below are relative to `home/` (the chezmoi source root):
   - `nvim.toml` - Neovim external configurations
 - `home/dot_config/` - Application configurations (becomes `~/.config/`)
 - `home/dot_bin/` - User scripts and utilities
-- `home/dot_claude/` - Claude Code configuration (becomes `~/.claude/`)
 - `home/dot_mcp.json.tmpl` - Centralized MCP servers configuration
 - `docs/` - Documentation (outside chezmoi root)
 - `assets/` - Images and other static files for documentation
@@ -69,8 +68,7 @@ All paths below are relative to `home/` (the chezmoi source root):
 - **LazyGit** (`dot_config/lazygit/`) - Git TUI with dark/light theme support
 - **WezTerm** (`dot_config/wezterm/`) - Terminal emulator configuration
 - **Ghostty** (`dot_config/ghostty/`) - Fast terminal emulator with quick terminal, Display P3 colorspace, Catppuccin theme
-- **Claude Code** (`dot_claude/`) - AI assistant configuration with MCP servers
-- **Codex** (`dot_codex/`, private submodule) - Native instructions, agents, skills, hooks and MCP configuration
+- **Codex** (`dot_codex/`, private submodule) - ECC, claude-mem, thinks-mcp
 - **Matterhorn** (`dot_config/matterhorn/`) - Terminal-based Mattermost client
 - **Oh My Posh** (`dot_config/oh-my-posh/`) - Prompt theme engine
 - **Raycast** (`dot_bin/raycast/`) - Script commands for productivity launcher
@@ -159,7 +157,7 @@ All development tools are managed via mise (configured in `dot_config/mise/confi
 
 - `asdf:` - Traditional asdf plugins
 - `cargo:` - Rust packages (eza, yazi, bottom, tokei, vivid, genact)
-- `npm:` - Node packages (Claude Code, MCP servers)
+- `npm:` - Node packages (MCP servers)
 - `pipx:` - Python CLI tools (httpie, neovim-remote)
 - `ubi:` - Direct GitHub releases (ripgrep, fd, bat, fzf, lazygit, chezmoi, etc.)
 
@@ -387,7 +385,6 @@ The chezmoi scripts in `.chezmoiscripts/` automatically handle:
 Component-specific documentation (Russian and English versions available):
 
 - [Chezmoi Scripts](chezmoiscripts/README.md)
-- [Claude Code Configuration](claude/README.md)
 - [Codex Configuration](codex/README.md)
 - [Fish Shell Configuration](fish/README.md)
 - [Ghostty Terminal](ghostty/README.md)

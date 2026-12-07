@@ -1,0 +1,14 @@
+#!/usr/bin/env fish
+{{ if eq .chezmoi.os "darwin" -}}
+set -l mise {{ .miseBinPath | quote }}
+set -l codex_dir "$HOME/.codex"
+if set -q CODEX_HOME; and test -n "$CODEX_HOME"
+    set codex_dir "$CODEX_HOME"
+end
+for marketplace in openai-curated openai-api-curated claude-plugins-official
+    if test -d "$codex_dir/plugins/cache/$marketplace/superpowers"
+        $mise exec -- codex plugin remove "superpowers@$marketplace"
+        or exit 1
+    end
+end
+{{ end -}}

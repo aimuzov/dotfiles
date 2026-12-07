@@ -1,43 +1,7 @@
-# Live MCP config (managed by Claude Code itself, не из шаблона)
-.claude/mcp.json
-
-# Runtime overrides и резервные копии (специфично для машины)
-.claude/settings.local.json
-.claude/settings.json.bak
-.claude/settings.json.orig
-
-# Плагины: cache и state регенерируются из enabledPlugins/extraKnownMarketplaces
-.claude/plugins/cache/**
-.claude/plugins/marketplaces/**
-.claude/plugins/data/**
-.claude/plugins/installed_plugins.json
-.claude/plugins/known_marketplaces.json
-.claude/plugins/plugin-catalog-cache.json
-.claude/plugins/blocklist.json
-
-# Сессионные данные и история (не для git)
-.claude/history.jsonl
-.claude/projects/**
-.claude/plans/**
-.claude/sessions/**
-.claude/todos/**
-.claude/tasks/**
-.claude/shell-snapshots/**
-.claude/channels/**
-
-# Кэши и временные файлы
-.claude/cache/**
-.claude/backups/**
-.claude/file-history/**
-.claude/paste-cache/**
-.claude/downloads/**
-.claude/debug/**
-.claude/ide/**
-.claude/session-env/**
-.claude/telemetry/**
-.claude/.last-cleanup
-.claude/stats-cache.json
-.claude/mcp-needs-auth-cache.json
+# Claude Code project files stored in the private Projects repository.
+Projects/**/.claude
+Projects/**/.claude/**
+Projects/**/.mcp.json
 
 # Submodule home/Projects (приватный репо): мета-файлы не разворачиваем в ~/Projects
 Projects/README.md
@@ -47,9 +11,6 @@ Projects/README.md
 
 # Submodule home/dot_local/share/private_gnupg (приватный репо): мета-файлы не разворачиваем в ~/.local/share/gnupg
 .local/share/gnupg/README.md
-
-# Submodule home/dot_claude (приватный репо): мета-файлы не разворачиваем в ~/.claude
-.claude/README.md
 
 # Codex: тесты и описание приватного submodule не разворачиваются в домашний каталог.
 .codex/README.md

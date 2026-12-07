@@ -1,0 +1,7 @@
+#!/usr/bin/env fish
+{{ if eq .chezmoi.os "darwin" -}}
+set -l mise {{ .miseBinPath | quote }}
+$mise exec -- codex plugin marketplace add affaan-m/ECC
+or exit 1
+$mise exec -- codex plugin add ecc@ecc
+{{ end -}}

@@ -49,7 +49,7 @@ Node.js packages with optional exe mapping:
 
 ```toml
 "npm:@aimuzov/thinks-mcp" = { version = "latest" }
-"npm:@anthropic-ai/claude-code" = { version = "latest" }
+"npm:@openai/codex" = "latest"
 ```
 
 ### pipx Backend

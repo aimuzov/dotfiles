@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MCP servers from the shared template (the same one used for ~/.claude/mcp.json).
+# MCP servers for the Claude Desktop app.
 mcp_json=$(cat <<'CHEZMOI_MCP_EOF'
-{{ includeTemplate "dot_claude/mcp.json.tmpl" . | trim }}
+{{ includeTemplate "claude-desktop-mcp.json.tmpl" . | trim }}
 CHEZMOI_MCP_EOF
 )
 

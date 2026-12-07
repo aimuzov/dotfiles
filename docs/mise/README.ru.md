@@ -49,7 +49,7 @@ Node.js пакеты с опциональным отображением exe:
 
 ```toml
 "npm:@aimuzov/thinks-mcp" = { version = "latest" }
-"npm:@anthropic-ai/claude-code" = { version = "latest" }
+"npm:@openai/codex" = "latest"
 ```
 
 ### Бэкенд pipx

@@ -1,0 +1,93 @@
+{
+    "context7": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "npm:@upstash/context7-mcp",
+        "--",
+        "context7-mcp",
+		"--api-key",
+		"{{ keepassxcAttribute "CTX7" "TOKEN" }}"
+      ]
+    },
+    "serena": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "pipx:serena-agent",
+        "--",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd"
+      ],
+      "env": {
+        "MCP_TIMEOUT": "60000"
+      }
+    },
+    "things": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "pipx:things-mcp",
+        "--",
+        "things-mcp"
+      ]
+    },
+    "thinks": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "node@24",
+        "npm:@aimuzov/thinks-mcp",
+        "--",
+        "thinks-mcp"
+      ],
+      "env": {
+        "THINKS_NEVER_MARKS": "—:--,…:...,→:=>,«:\",»:\""
+      }
+    },
+    "nanobanana": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "node@24",
+        "npm:@nanobanana/mcp@0.1.2",
+        "--",
+        "nanobanana-mcp"
+      ],
+      "env": {
+        "GEMINI_API_KEY": "{{ keepassxcAttribute "GEMINI" "TOKEN" }}",
+        "NANOBANANA_OUTPUT_DIR": "./nano-banana"
+      }
+    },
+    "veo": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "node@26",
+        "--",
+        "node",
+        "{{ .chezmoi.homeDir }}/Projects/aimuzov/veo-mcp/src/index.ts"
+      ],
+      "env": {
+        "GEMINI_API_KEY": "{{ keepassxcAttribute "GEMINI" "TOKEN" }}",
+        "VEO_OUTPUT_DIR": "./veo"
+      }
+    },
+    "peeshet": {
+      "command": "{{ .miseBinPath }}",
+      "args": [
+        "exec",
+        "node@26",
+        "--",
+        "node",
+        "{{ .chezmoi.homeDir }}/Projects/aimuzov/peeshet/src/mcp/index.ts"
+      ],
+      "env": {
+        "PEESHET_API_URL": "https://peeshet.aimuzov.online",
+        "PEESHET_API_TOKEN": "{{ keepassxcAttribute "PEESHET" "API_TOKEN" }}"
+      }
+    }
+  }

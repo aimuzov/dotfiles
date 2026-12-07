@@ -50,7 +50,6 @@ dotfiles/
   - `nvim.toml` - Внешние конфигурации Neovim
 - `home/dot_config/` - Конфигурации приложений (становится `~/.config/`)
 - `home/dot_bin/` - Пользовательские скрипты и утилиты
-- `home/dot_claude/` - Конфигурация Claude Code (становится `~/.claude/`)
 - `home/dot_mcp.json.tmpl` - Централизованная конфигурация MCP серверов
 - `docs/` - Документация (вне корня chezmoi)
 - `assets/` - Изображения и другие статические файлы для документации
@@ -69,8 +68,7 @@ dotfiles/
 - **LazyGit** (`dot_config/lazygit/`) - Git TUI с поддержкой темной/светлой темы
 - **WezTerm** (`dot_config/wezterm/`) - Конфигурация эмулятора терминала
 - **Ghostty** (`dot_config/ghostty/`) - Быстрый эмулятор терминала с quick terminal, Display P3 colorspace, темой Catppuccin
-- **Claude Code** (`dot_claude/`) - Конфигурация AI ассистента с MCP серверами
-- **Codex** (`dot_codex/`, приватный submodule) - Нативные инструкции, агенты, skills, хуки и MCP-конфиг
+- **Codex** (`dot_codex/`, приватный submodule) - ECC, claude-mem, thinks-mcp
 - **Matterhorn** (`dot_config/matterhorn/`) - Терминальный клиент Mattermost
 - **Oh My Posh** (`dot_config/oh-my-posh/`) - Движок тем для prompt
 - **Raycast** (`dot_bin/raycast/`) - Скриптовые команды для лаунчера продуктивности
@@ -146,7 +144,7 @@ mise use -g node@latest
 
 - `asdf:` - Традиционные плагины asdf
 - `cargo:` - Пакеты Rust (eza, yazi, bottom, tokei, vivid, genact)
-- `npm:` - Пакеты Node (Claude Code, MCP-серверы)
+- `npm:` - Пакеты Node (MCP-серверы)
 - `pipx:` - CLI инструменты Python (httpie, neovim-remote)
 - `ubi:` - Прямые релизы с GitHub (ripgrep, fd, bat, fzf, lazygit, chezmoi и т.д.)
 
@@ -374,7 +372,6 @@ home/dot_config/fish/
 Документация для отдельных компонентов (доступны русская и английская версии):
 
 - [Скрипты Chezmoi](chezmoiscripts/README.md)
-- [Конфигурация Claude Code](claude/README.md)
 - [Конфигурация Codex](codex/README.ru.md)
 - [Конфигурация Fish Shell](fish/README.md)
 - [Терминал Ghostty](ghostty/README.md)
