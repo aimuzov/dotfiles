@@ -32,6 +32,7 @@
 "aqua:fish-shell/fish-shell" = "latest"
 "aqua:github/copilot-cli" = "latest"
 "aqua:gittower/git-flow-next" = "latest"
+"aqua:JanDeDobbeleer/oh-my-posh" = "latest"
 "aqua:jdx/usage" = "latest"
 "aqua:jesseduffield/lazygit" = "latest"
 "aqua:jqlang/jq" = "latest"
@@ -55,6 +56,7 @@
 ] }
 
 "github:aimuzov/proxray" = "latest"
+"github:so-fancy/diff-so-fancy" = "latest"
 "github:spicetify/cli" = { version = "latest", exe = "spicetify" }
 "github:zdyxry/tokui" = "latest"
 
@@ -84,9 +86,6 @@
 "pipx:serena-agent" = { version = "latest", uvx_args = "-p 3.13" }
 "pipx:things-mcp" = "latest"
 "pipx:yt-dlp" = "latest"
-
-"ubi:JanDeDobbeleer/oh-my-posh" = "latest"
-"ubi:so-fancy/diff-so-fancy" = "latest"
 
 [settings]
 experimental = true
