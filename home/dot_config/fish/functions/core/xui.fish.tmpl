@@ -5,17 +5,26 @@ function xui --description 'Панель 3x-ui мастера через ssh-т�
     or return
 
     set -l port 1337
+    set -l master avpnov-main
     set -l base_path {{ keepassxcAttribute "ALESHAVPNOV" "XUI-PANEL-PATH" }}
 
     if set -q _flag_close
-        pkill -f "L $port:127.0.0.1:$port aleshavpnov-vps-0"
+        pkill -f "L $port:127.0.0.1:$port $master"
         return 0
     end
 
     if not nc -z 127.0.0.1 $port 2>/dev/null
         set -l jump
-        set -q _flag_jump; and set jump -J $_flag_jump
-        ssh -f -N -o ExitOnForwardFailure=yes $jump -L $port:127.0.0.1:$port aleshavpnov-vps-0
+        if set -q _flag_jump
+            # Промежуточный сервер не видит локальный /etc/hosts.
+            set -l ip (awk -v host=$master '$2 == host { print $1; exit }' /etc/hosts)
+            if test -z "$ip"
+                echo "в /etc/hosts нет $master" >&2
+                return 1
+            end
+            set jump -J $_flag_jump -o HostName=$ip
+        end
+        ssh -f -N -o ExitOnForwardFailure=yes $jump -L $port:127.0.0.1:$port $master
         or return
     end
 
