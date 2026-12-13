@@ -75,10 +75,6 @@ brew "daipeihust/tap/im-select"
 cask "android-commandlinetools"
 # Application uninstaller
 cask "appcleaner"
-# OpenAI's official ChatGPT desktop app
-cask "chatgpt"
-# Anthropic's official Claude AI desktop app
-cask "claude"
 # Server and cloud storage browser
 cask "cyberduck"
 # Collaborative team software
@@ -104,8 +100,6 @@ cask "logi-options+"
 cask "macpass"
 # Intercept, modify, replay, save HTTP/S traffic
 cask "mitmproxy"
-# AI coding agent desktop client
-cask "opencode-desktop"
 # Replacement for Docker Desktop
 cask "orbstack"
 # Control your tools with a few keystrokes
@@ -140,7 +134,6 @@ vscode "csstools.postcss"
 vscode "dbaeumer.vscode-eslint"
 vscode "eamodio.gitlens"
 vscode "esbenp.prettier-vscode"
-vscode "github.copilot-chat"
 vscode "hverlin.mise-vscode"
 vscode "jmsv.javascriptsnippetsstandard"
 vscode "ms-playwright.playwright"

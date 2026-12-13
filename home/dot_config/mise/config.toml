@@ -19,7 +19,6 @@
 
 "aqua:ajeetdsouza/zoxide" = "latest"
 "aqua:astral-sh/uv" = "latest"
-"aqua:anomalyco/opencode" = "latest"
 "aqua:asciinema/agg" = "latest"
 "aqua:asciinema/asciinema" = "latest"
 "aqua:ast-grep/ast-grep" = "latest"
@@ -29,7 +28,6 @@
 "aqua:cli/cli" = "latest"
 "aqua:dundee/gdu" = "latest"
 "aqua:fish-shell/fish-shell" = "latest"
-"aqua:github/copilot-cli" = "latest"
 "aqua:gittower/git-flow-next" = "latest"
 "aqua:JanDeDobbeleer/oh-my-posh" = "latest"
 "aqua:jdx/usage" = "latest"
@@ -57,38 +55,23 @@
 "github:aimuzov/proxray" = "latest"
 "github:so-fancy/diff-so-fancy" = "latest"
 "github:spicetify/cli" = { version = "latest", exe = "spicetify" }
+"github:stablyai/orca" = { version = "latest", asset_pattern = "Orca-*-arm64-mac.zip", strip_components = 0 }
 "github:zdyxry/tokui" = "latest"
 
 "gitlab:gitlab-org/cli" = "latest"
 
 "http:yc" = { version = "latest", url = "https://storage.yandexcloud.net/yandexcloud-yc/release/{{ version }}/darwin/arm64/yc", bin = "yc", version_list_url = "https://storage.yandexcloud.net/yandexcloud-yc/release/stable", version_regex = '(\d+\.\d+\.\d+)' }
 
-"npm:@aimuzov/thinks-mcp" = "latest"
-"npm:@openai/codex" = "latest"
-"npm:@modelcontextprotocol/server-everything" = "latest"
-"npm:@modelcontextprotocol/server-filesystem" = "latest"
-"npm:@modelcontextprotocol/server-sequential-thinking" = "latest"
-"npm:@nanobanana/mcp" = { version = "0.1.2", allow_low_downloads = true }
-"npm:@sveltejs/mcp" = "latest"
-"npm:@upstash/context7-mcp" = "latest"
-"npm:chrome-devtools-mcp" = "latest"
-
 "pipx:awscli" = "latest"
 "pipx:twc-cli" = "latest"
 "pipx:httpie" = "latest"
-"pipx:mcp-server-fetch" = "latest"
-"pipx:mcp-server-git" = "latest"
 "pipx:mhinz/neovim-remote" = "latest"
-"pipx:serena-agent" = { version = "latest", uvx_args = "-p 3.13" }
-"pipx:things-mcp" = "latest"
 "pipx:yt-dlp" = "latest"
 
 [settings]
 experimental = true
 fetch_remote_versions_timeout = "5s"
 idiomatic_version_file_enable_tools = []
-# own package, safe to install right after publishing
-minimum_release_age_excludes = ["npm:@aimuzov/thinks-mcp"]
 # pin rust homes: without session-env mise falls back to ~/.cargo and flips the install symlink
 rust.cargo_home = "~/.local/share/cargo"
 rust.rustup_home = "~/.local/share/rustup"

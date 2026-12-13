@@ -7,6 +7,3 @@
 [submodule "home/dot_local/share/private_gnupg"]
 	path = home/dot_local/share/private_gnupg
 	url = git@github.com:aimuzov/dotfiles-gnupg.git
-[submodule "home/dot_codex"]
-	path = home/dot_codex
-	url = git@github.com:aimuzov/dotfiles-codex.git

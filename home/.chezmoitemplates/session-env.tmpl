@@ -5,10 +5,9 @@
     {{ includeTemplate "session-env.tmpl" (dict "syntax" "posix" "homeDir" .chezmoi.homeDir) }}
 
   syntax:
-    "posix"     → export K="V"            (zsh/bash, в т.ч. .zshenv → Bash-инструмент Claude)
+    "posix"     → export K="V"            (zsh/bash)
     "fish"      → set -gx K "V"           (fish, через conf.d)
     "launchctl" → launchctl setenv K "V"  (launchd, GUI-приложения)
-    "toml"      → K = "V"                (Codex shell_environment_policy.set)
 
   Значения — абсолютные пути (chezmoi-резолв во время apply), а не shell-ссылки $XDG_*:
   launchctl не разворачивает $VAR, плюс нет зависимости от порядка установки внутри файла.
@@ -28,16 +27,12 @@
     (dict "k" "RUSTUP_HOME"     "v" (printf "%s/.local/share/rustup" $home))
     (dict "k" "GITHUB_TOKEN"    "v" (keepassxcAttribute "GITHUB" "TOKEN"))
     (dict "k" "GITLAB_TOKEN"    "v" (keepassxcAttribute "GITLAB" "TOKEN"))
-    (dict "k" "OPENAI_API_KEY"  "v" (keepassxcAttribute "OPENAI" "API_KEY"))
-    (dict "k" "OPENROUTER_API_KEY" "v" (keepassxcAttribute "OPENROUTER" "API_KEY"))
     (dict "k" "AWS_ACCESS_KEY_ID" "v" (keepassxcAttribute "AWS" "ACCESS_KEY_ID"))
     (dict "k" "AWS_SECRET_ACCESS_KEY" "v" (keepassxcAttribute "AWS" "SECRET_ACCESS_KEY"))
 -}}
 {{- range $v := $vars }}
 {{- if eq $.syntax "fish" }}
 set -gx {{ $v.k }} "{{ $v.v }}"
-{{- else if eq $.syntax "toml" }}
-{{ $v.k }} = {{ $v.v | toJson }}
 {{- else if eq $.syntax "launchctl" }}
 launchctl setenv {{ $v.k }} "{{ $v.v }}"
 {{- else }}
