@@ -1,0 +1,13 @@
+{{- if and (eq .chezmoi.os "darwin") (has .chezmoi.arch (list "arm64" "amd64")) -}}
+{{- $version := "0.2.5" -}}
+[bootstrap.packages."macos-app:cage"]
+version = "{{ $version }}"
+url = "https://github.com/Lee-xeo/Claude-Cage/releases/download/v{{ $version }}/Cage-{{ $version }}-macos-{{ .chezmoi.arch }}.dmg"
+{{ if eq .chezmoi.arch "arm64" -}}
+sha256 = "72b6293d71ce4a3af2ad40277dbba7407600bee8fea26b828bc9509c672f30e0"
+{{ else -}}
+sha256 = "4e2e47fe2cf1e842230dfbc457a07957d449214836d442cb1e7cdf9d8830fd64"
+{{ end -}}
+artifact = "Cage.app"
+os = "macos"
+{{ end -}}

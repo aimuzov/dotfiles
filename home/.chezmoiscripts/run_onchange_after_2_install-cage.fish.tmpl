@@ -1,0 +1,8 @@
+#!/usr/bin/env fish
+# vi: ft=fish
+
+{{ $cage := includeTemplate "../dot_config/mise/conf.d/cage.toml.tmpl" . | trim -}}
+{{ if $cage -}}
+# {{ $cage | sha256sum }}
+mise bootstrap packages apply macos-app:cage -y
+{{ end -}}
