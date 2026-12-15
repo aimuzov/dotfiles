@@ -3,7 +3,8 @@
   Claude Code owns this file and keeps writing to it, so chezmoi enforces only the private
   aimuzov-skills marketplace and its core plugin (server stays off on the Mac).
   Missing entries go first into the existing objects as text to keep Claude Code formatting and key order.
-  Any other mismatch falls back to rewriting the whole file from the parsed settings.
+  Any other mismatch, or an insert that lands in a nested object, falls back to rewriting
+  the whole file from the parsed settings with sorted keys.
 */ -}}
 {{- $text := .chezmoi.stdin -}}
 {{- if not (trim $text) -}}{{- $text = "{}\n" -}}{{- end -}}
@@ -49,5 +50,13 @@
 {{- $out := $text -}}
 {{- if $rewrite -}}{{- $out = printf "%s\n" (toPrettyJson $config | trimSuffix "\n") -}}{{- end -}}
 {{- /* Fail the apply instead of writing settings Claude Code cannot read. */ -}}
-{{- $_ := fromJson $out -}}
+{{- $result := fromJson $out -}}
+{{- /* The same key in a nested object also matches the regex: check the top-level values. */ -}}
+{{- if not $rewrite -}}
+{{-   $ok := eq (toString (dig "enabledPlugins" "core@aimuzov-skills" "" $result)) "true" -}}
+{{-   range $key, $value := $marketplace.source -}}
+{{-     if ne (toString (dig "extraKnownMarketplaces" "aimuzov-skills" "source" $key "" $result)) $value -}}{{- $ok = false -}}{{- end -}}
+{{-   end -}}
+{{-   if not $ok -}}{{- $out = printf "%s\n" (toPrettyJson $config | trimSuffix "\n") -}}{{- end -}}
+{{- end -}}
 {{- $out -}}

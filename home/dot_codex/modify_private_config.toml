@@ -3,12 +3,15 @@
   Codex owns this file and keeps writing to it, so chezmoi enforces only a few keys:
   the private agent-skills marketplace, its core plugin (server stays off on the Mac) and a disabled ECC.
   Missing tables are appended as text and the ECC flag is flipped in place to keep Codex formatting.
-  Any other mismatch falls back to rewriting the whole file from the parsed config.
+  Any other mismatch, or a text edit that misses the parsed value, falls back to rewriting
+  the whole file from the parsed config: that drops comments and Codex formatting.
 */ -}}
 {{- $text := .chezmoi.stdin -}}
 {{- $config := fromToml $text -}}
 {{- $rewrite := false -}}
 {{- $append := list -}}
+{{- /* An inline table cannot be extended with a [table] header. */ -}}
+{{- if regexMatch `(?m)^[ \t]*"?(plugins|marketplaces)"?[ \t]*=` $text -}}{{- $rewrite = true -}}{{- end -}}
 
 {{- if not (hasKey $config "marketplaces") -}}{{- $_ := set $config "marketplaces" dict -}}{{- end -}}
 {{- if not (hasKey $config "plugins") -}}{{- $_ := set $config "plugins" dict -}}{{- end -}}
@@ -42,7 +45,7 @@
 {{-   $ecc := get $plugins "ecc@ecc" -}}
 {{-   if ne (toString (get $ecc "enabled")) "false" -}}
 {{-     $pattern := `(?m)^([ \t]*\[plugins\."ecc@ecc"\][ \t]*\n[ \t]*enabled[ \t]*=[ \t]*)true([ \t]*)$` -}}
-{{-     if regexMatch $pattern $text -}}
+{{-     if eq (len (regexFindAll $pattern $text -1)) 1 -}}
 {{-       $text = regexReplaceAll $pattern $text "${1}false${2}" -}}
 {{-     else -}}
 {{-       $rewrite = true -}}
@@ -60,5 +63,16 @@
 {{-   $out = printf "%s%s" $out (join "\n" $append) -}}
 {{- end -}}
 {{- /* Fail the apply instead of writing a config Codex cannot read. */ -}}
-{{- $_ := fromToml $out -}}
+{{- $result := fromToml $out -}}
+{{- /* A regex can also hit a lookalike inside a multiline string: check the parsed values. */ -}}
+{{- if not $rewrite -}}
+{{-   $ok := eq (toString (dig "plugins" "core@agent-skills" "enabled" "" $result)) "true" -}}
+{{-   range $key, $value := $marketplace -}}
+{{-     if ne (toString (dig "marketplaces" "agent-skills" $key "" $result)) $value -}}{{- $ok = false -}}{{- end -}}
+{{-   end -}}
+{{-   if hasKey $plugins "ecc@ecc" -}}
+{{-     if ne (toString (dig "plugins" "ecc@ecc" "enabled" "" $result)) "false" -}}{{- $ok = false -}}{{- end -}}
+{{-   end -}}
+{{-   if not $ok -}}{{- $out = toToml $config -}}{{- end -}}
+{{- end -}}
 {{- $out -}}
