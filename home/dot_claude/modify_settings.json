@@ -1,0 +1,62 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Claude Code owns this file and keeps writing to it, so chezmoi enforces only the private
+  aimuzov-skills marketplace and its core plugin (server stays off on the Mac).
+  Missing entries go first into the existing objects as text to keep Claude Code formatting and key order.
+  Any other mismatch, or an insert that lands in a nested object, falls back to rewriting
+  the whole file from the parsed settings with sorted keys.
+*/ -}}
+{{- $text := .chezmoi.stdin -}}
+{{- if not (trim $text) -}}{{- $text = "{}\n" -}}{{- end -}}
+{{- $config := fromJson $text -}}
+{{- $rewrite := false -}}
+
+{{- $url := "https://github.com/aimuzov/agent-skills.git" -}}
+{{- $marketplace := dict "source" (dict "source" "git" "url" $url "ref" "main") -}}
+{{- $marketplaces := dict -}}
+{{- if hasKey $config "extraKnownMarketplaces" -}}{{- $marketplaces = $config.extraKnownMarketplaces -}}{{- end -}}
+{{- if hasKey $marketplaces "aimuzov-skills" -}}
+{{-   $current := get $marketplaces "aimuzov-skills" -}}
+{{-   range $key, $value := $marketplace.source -}}
+{{-     if ne (toString (dig "source" $key "" $current)) $value -}}{{- $rewrite = true -}}{{- end -}}
+{{-   end -}}
+{{- else -}}
+{{-   $pattern := `("extraKnownMarketplaces":[ \t]*\{)(\n[ \t]*)"` -}}
+{{-   if eq (len (regexFindAll $pattern $text -1)) 1 -}}
+{{-     $entry := printf `${2}"aimuzov-skills": {${2}  "source": {${2}    "source": "git",${2}    "url": %q,${2}    "ref": "main"${2}  }${2}},${2}"` $url -}}
+{{-     $text = regexReplaceAll $pattern $text (printf "${1}%s" $entry) -}}
+{{-   else -}}
+{{-     $rewrite = true -}}
+{{-   end -}}
+{{- end -}}
+{{- $_ := set $marketplaces "aimuzov-skills" (merge (deepCopy $marketplace) (get $marketplaces "aimuzov-skills" | default dict)) -}}
+{{- $_ := set $config "extraKnownMarketplaces" $marketplaces -}}
+
+{{- $plugins := dict -}}
+{{- if hasKey $config "enabledPlugins" -}}{{- $plugins = $config.enabledPlugins -}}{{- end -}}
+{{- if hasKey $plugins "core@aimuzov-skills" -}}
+{{-   if ne (toString (get $plugins "core@aimuzov-skills")) "true" -}}{{- $rewrite = true -}}{{- end -}}
+{{- else -}}
+{{-   $pattern := `("enabledPlugins":[ \t]*\{)(\n[ \t]*)"` -}}
+{{-   if eq (len (regexFindAll $pattern $text -1)) 1 -}}
+{{-     $text = regexReplaceAll $pattern $text `${1}${2}"core@aimuzov-skills": true,${2}"` -}}
+{{-   else -}}
+{{-     $rewrite = true -}}
+{{-   end -}}
+{{- end -}}
+{{- $_ := set $plugins "core@aimuzov-skills" true -}}
+{{- $_ := set $config "enabledPlugins" $plugins -}}
+
+{{- $out := $text -}}
+{{- if $rewrite -}}{{- $out = printf "%s\n" (toPrettyJson $config | trimSuffix "\n") -}}{{- end -}}
+{{- /* Fail the apply instead of writing settings Claude Code cannot read. */ -}}
+{{- $result := fromJson $out -}}
+{{- /* The same key in a nested object also matches the regex: check the top-level values. */ -}}
+{{- if not $rewrite -}}
+{{-   $ok := eq (toString (dig "enabledPlugins" "core@aimuzov-skills" "" $result)) "true" -}}
+{{-   range $key, $value := $marketplace.source -}}
+{{-     if ne (toString (dig "extraKnownMarketplaces" "aimuzov-skills" "source" $key "" $result)) $value -}}{{- $ok = false -}}{{- end -}}
+{{-   end -}}
+{{-   if not $ok -}}{{- $out = printf "%s\n" (toPrettyJson $config | trimSuffix "\n") -}}{{- end -}}
+{{- end -}}
+{{- $out -}}

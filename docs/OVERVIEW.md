@@ -68,7 +68,8 @@ All paths below are relative to `home/` (the chezmoi source root):
 - **LazyGit** (`dot_config/lazygit/`) - Git TUI with dark/light theme support
 - **WezTerm** (`dot_config/wezterm/`) - Terminal emulator configuration
 - **Ghostty** (`dot_config/ghostty/`) - Fast terminal emulator with quick terminal, Display P3 colorspace, Catppuccin theme
-- **Codex** (`dot_codex/`, private submodule) - ECC, claude-mem, thinks-mcp
+- **Codex** (`dot_codex/`) - agent-skills, claude-mem, thinks-mcp
+- **Claude Code** (`dot_claude/`) - agent-skills marketplace in `settings.json`
 - **Matterhorn** (`dot_config/matterhorn/`) - Terminal-based Mattermost client
 - **Oh My Posh** (`dot_config/oh-my-posh/`) - Prompt theme engine
 - **Raycast** (`dot_bin/raycast/`) - Script commands for productivity launcher
