@@ -75,7 +75,7 @@ jobs:
         if: steps.verified.outputs.reused != 'true'
 
       # python3 -m json.tool — встроенный JSON-валидатор Python.
-      # Пропускаем .json.tmpl (содержат Go-шаблоны).
+      # Пропускаем .json.tmpl и modify_* (содержат Go-шаблоны).
       # JSONC-файлы (с // комментариями) предварительно очищаются через grep -v.
       - name: Validate JSON files
         run: |
@@ -94,7 +94,7 @@ jobs:
                 failed=1
               fi
             fi
-          done < <(find home/ -name '*.json' -not -name '*.json.tmpl' -print0)
+          done < <(find home/ -name '*.json' -not -name '*.json.tmpl' -not -name 'modify_*' -print0)
 
           if [ "$failed" -eq 1 ]; then
             exit 1
@@ -172,7 +172,7 @@ jobs:
               echo "::error file=$file::Invalid TOML syntax"
               failed=1
             fi
-          done < <(find home/ -name '*.toml' -not -name '*.toml.tmpl' -print0)
+          done < <(find home/ -name '*.toml' -not -name '*.toml.tmpl' -not -name 'modify_*' -print0)
 
           if [ "$failed" -eq 1 ]; then
             exit 1

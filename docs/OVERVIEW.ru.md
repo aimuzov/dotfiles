@@ -68,7 +68,8 @@ dotfiles/
 - **LazyGit** (`dot_config/lazygit/`) - Git TUI с поддержкой темной/светлой темы
 - **WezTerm** (`dot_config/wezterm/`) - Конфигурация эмулятора терминала
 - **Ghostty** (`dot_config/ghostty/`) - Быстрый эмулятор терминала с quick terminal, Display P3 colorspace, темой Catppuccin
-- **Codex** (`dot_codex/`, приватный submodule) - ECC, claude-mem, thinks-mcp
+- **Codex** (`dot_codex/`) - agent-skills, claude-mem, thinks-mcp
+- **Claude Code** (`dot_claude/`) - маркетплейс agent-skills в `settings.json`
 - **Matterhorn** (`dot_config/matterhorn/`) - Терминальный клиент Mattermost
 - **Oh My Posh** (`dot_config/oh-my-posh/`) - Движок тем для prompt
 - **Raycast** (`dot_bin/raycast/`) - Скриптовые команды для лаунчера продуктивности

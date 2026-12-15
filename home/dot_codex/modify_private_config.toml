@@ -1,0 +1,64 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Codex owns this file and keeps writing to it, so chezmoi enforces only a few keys:
+  the private agent-skills marketplace, its core plugin (server stays off on the Mac) and a disabled ECC.
+  Missing tables are appended as text and the ECC flag is flipped in place to keep Codex formatting.
+  Any other mismatch falls back to rewriting the whole file from the parsed config.
+*/ -}}
+{{- $text := .chezmoi.stdin -}}
+{{- $config := fromToml $text -}}
+{{- $rewrite := false -}}
+{{- $append := list -}}
+
+{{- if not (hasKey $config "marketplaces") -}}{{- $_ := set $config "marketplaces" dict -}}{{- end -}}
+{{- if not (hasKey $config "plugins") -}}{{- $_ := set $config "plugins" dict -}}{{- end -}}
+{{- $marketplaces := $config.marketplaces -}}
+{{- $plugins := $config.plugins -}}
+
+{{- $marketplace := dict "source_type" "git" "source" "https://github.com/aimuzov/agent-skills.git" "ref" "main" -}}
+{{- if hasKey $marketplaces "agent-skills" -}}
+{{-   $current := get $marketplaces "agent-skills" -}}
+{{-   range $key, $value := $marketplace -}}
+{{-     if ne (toString (get $current $key)) $value -}}{{- $rewrite = true -}}{{- end -}}
+{{-   end -}}
+{{-   $_ := set $marketplaces "agent-skills" (merge $marketplace $current) -}}
+{{- else -}}
+{{-   $append = append $append (printf "[marketplaces.agent-skills]\nsource_type = %q\nsource = %q\nref = %q\n" $marketplace.source_type $marketplace.source $marketplace.ref) -}}
+{{-   $_ := set $marketplaces "agent-skills" $marketplace -}}
+{{- end -}}
+
+{{- if hasKey $plugins "core@agent-skills" -}}
+{{-   $core := get $plugins "core@agent-skills" -}}
+{{-   if ne (toString (get $core "enabled")) "true" -}}
+{{-     $rewrite = true -}}
+{{-     $_ := set $core "enabled" true -}}
+{{-   end -}}
+{{- else -}}
+{{-   $append = append $append "[plugins.\"core@agent-skills\"]\nenabled = true\n" -}}
+{{-   $_ := set $plugins "core@agent-skills" (dict "enabled" true) -}}
+{{- end -}}
+
+{{- if hasKey $plugins "ecc@ecc" -}}
+{{-   $ecc := get $plugins "ecc@ecc" -}}
+{{-   if ne (toString (get $ecc "enabled")) "false" -}}
+{{-     $pattern := `(?m)^([ \t]*\[plugins\."ecc@ecc"\][ \t]*\n[ \t]*enabled[ \t]*=[ \t]*)true([ \t]*)$` -}}
+{{-     if regexMatch $pattern $text -}}
+{{-       $text = regexReplaceAll $pattern $text "${1}false${2}" -}}
+{{-     else -}}
+{{-       $rewrite = true -}}
+{{-     end -}}
+{{-     $_ := set $ecc "enabled" false -}}
+{{-   end -}}
+{{- end -}}
+
+{{- $out := $text -}}
+{{- if $rewrite -}}
+{{-   $out = toToml $config -}}
+{{- else if $append -}}
+{{-   if and $out (not (hasSuffix "\n" $out)) -}}{{- $out = printf "%s\n" $out -}}{{- end -}}
+{{-   if $out -}}{{- $out = printf "%s\n" $out -}}{{- end -}}
+{{-   $out = printf "%s%s" $out (join "\n" $append) -}}
+{{- end -}}
+{{- /* Fail the apply instead of writing a config Codex cannot read. */ -}}
+{{- $_ := fromToml $out -}}
+{{- $out -}}
