@@ -1,0 +1,8 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+cd {{ .chezmoi.workingTree | quote }}
+go_bin=$({{ .miseBinPath | quote }} which go)
+exec "$go_bin" run ./tools/claude-attribution/main.go {{ .chezmoi.destDir | quote }}
+{{ end -}}
