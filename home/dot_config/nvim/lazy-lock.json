@@ -1,6 +1,6 @@
 {
   "LazyVim": { "branch": "main", "commit": "855de2264b7522ee0946c75127acc2ddca674e1b" },
-  "SchemaStore.nvim": { "branch": "main", "commit": "0cb3bd8fb50772b568e1bb175e893ebf77571876" },
+  "SchemaStore.nvim": { "branch": "main", "commit": "1d0f91de33e3c508cd872129332704a4201d262c" },
   "baleia.nvim": { "branch": "main", "commit": "14c279cc7241d97585f8000dfd7dcdbca9fb4458" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
   "bufferline.nvim": { "branch": "main", "commit": "655133c3b4c3e5e05ec549b9f8cc2894ac6f51b3" },
@@ -58,7 +58,7 @@
   "nvim-nio": { "branch": "master", "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172" },
   "nvim-scrollview": { "branch": "main", "commit": "ce007c654e6af5f9dc5a8c92ea300e623fface1a" },
   "nvim-spider": { "branch": "main", "commit": "38f74f733734566bec3b23a9dcf968a5a5559cd6" },
-  "nvim-treesitter": { "branch": "main", "commit": "194492ac65136f5ad94e1815624cc8c2c59851c1" },
+  "nvim-treesitter": { "branch": "main", "commit": "244098827df59251e359d0486a7b641532544aa2" },
   "nvim-treesitter-context": { "branch": "master", "commit": "020b45f4e7ae427bbd1f2379079c13b34319fd3b" },
   "nvim-treesitter-textobjects": { "branch": "main", "commit": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187" },
   "nvim-ts-autotag": { "branch": "main", "commit": "dbecc3dacf47cfb6a68c444fc2243034986a61ee" },
