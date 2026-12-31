@@ -1,0 +1,68 @@
+[tasks."orca:export"]
+description = "Export managed Orca preferences and macOS shortcuts to dotfiles"
+run = "go run ./tools/orca/main.go -export"
+
+[tasks."rex:export"]
+description = "Export managed Rex preferences on macOS"
+run = "go run ./tools/rex/main.go -export"
+
+[tasks.test]
+description = "Test Orca, Rex and Claude Attribution on macOS"
+tools = { go = "1.27.4" }
+run = [
+  "go test -race -cover ./tools/orca/*.go",
+  "go test -race -cover ./tools/rex/*.go",
+  "go test -race -cover ./tools/claude-attribution/*.go",
+]
+
+[tasks."lint:go"]
+description = "Vet Orca, Rex and Claude Attribution on macOS"
+tools = { go = "1.27.4" }
+run = [
+  "go vet ./tools/orca/*.go",
+  "go vet ./tools/rex/*.go",
+  "go vet ./tools/claude-attribution/*.go",
+]
+
+[tasks."lint:fish"]
+description = "Check Fish syntax without loading user configuration"
+tools = { fish = "4.9.3" }
+shell = "bash -o pipefail -c"
+run = "git ls-files -coz --exclude-standard -- 'home/*.fish' | xargs -0 -n 1 fish --no-config --no-execute"
+
+[tasks."lint:shellcheck"]
+description = "Check shell scripts for warnings and errors"
+tools = { shellcheck = "0.12.0", jq = "1.8.2" }
+shell = "bash -o pipefail -c"
+run = '''
+git ls-files -coz --exclude-standard -- 'home/*.sh' |
+  xargs -0 sh -c '
+    # Exit 1 means findings. Preserve operational failures before xargs maps exit codes.
+    shellcheck --severity=warning --format=json "$@" || [ "$?" -eq 1 ]
+  ' shellcheck |
+  jq -sr '
+    if length == 0 then error("Missing ShellCheck report") else add end |
+    (.[] | "\(.file):\(.line):\(.column): \(.level): \(.message) [SC\(.code)]"),
+    (if any(.[]; .level != "warning" or (.file | test("(^|/)[.]?shellcheckrc$")))
+     then error("ShellCheck reported errors or invalid configuration") else empty end)
+  '
+'''
+
+[tasks."lint:shell"]
+depends = ["lint:fish", "lint:shellcheck"]
+
+[tasks."lint:markdown"]
+tools = { node = "24.23.0", "npm:markdownlint-cli" = "0.50.1" }
+shell = "bash -o pipefail -c"
+run = "git ls-files -coz --exclude-standard -- '*.md' | xargs -0 markdownlint --config .markdownlint.yml --"
+
+[tasks."lint:lua"]
+tools = { stylua = "2.0.2" }
+shell = "bash -o pipefail -c"
+run = "git ls-files -coz --exclude-standard -- 'home/*.lua' | xargs -0 stylua --check --respect-ignores --config-path home/dot_config/nvim/stylua.toml"
+
+[tasks.lint]
+depends = ["lint:go", "lint:shell", "lint:markdown", "lint:lua"]
+
+[tasks.check]
+depends = ["lint", "test"]

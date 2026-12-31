@@ -1,0 +1,61 @@
+name: Go Lint and Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/orca/**"
+      - "tools/rex/**"
+      - "tools/claude-attribution/**"
+      - "mise.toml"
+      - ".github/workflows/go-lint.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/orca/**"
+      - "tools/rex/**"
+      - "tools/claude-attribution/**"
+      - "mise.toml"
+      - ".github/workflows/go-lint.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go vet and tests
+    # Claude Attribution использует поле Ctimespec из Darwin syscall.Stat_t.
+    runs-on: macos-15
+
+    steps:
+      - name: Reuse verified CI
+        id: verified
+        uses: aimuzov/infra-ci/reuse-check@v1
+        continue-on-error: true
+        with:
+          workflow: .github/workflows/go-lint.yml
+      - uses: actions/checkout@v6
+        if: steps.verified.outputs.reused != 'true'
+
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3.6.3
+        if: steps.verified.outputs.reused != 'true'
+        with:
+          version: "2026.12.10"
+          install: true
+          env: false
+      - run: /usr/bin/sqlite3 -version
+        if: steps.verified.outputs.reused != 'true'
+      - run: mise run lint:go
+        if: steps.verified.outputs.reused != 'true'
+      - run: mise run test
+        if: steps.verified.outputs.reused != 'true'
+      - name: Record verified CI
+        if: github.event_name == 'pull_request' && steps.verified.outputs.reused != 'true'
+        uses: aimuzov/infra-ci/record-check@v1
+        continue-on-error: true
+        with:
+          workflow: .github/workflows/go-lint.yml
+permissions:
+  contents: read
+  actions: read
