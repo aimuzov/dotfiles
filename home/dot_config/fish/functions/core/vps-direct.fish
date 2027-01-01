@@ -5,9 +5,9 @@ function vps-direct --description 'Прямой маршрут до сервер
     argparse d/delete -- $argv
     or return
 
-    set -l ips (awk '$2 ~ /^avpnov-/ && $1 ~ /^[0-9A-Fa-f:.]+$/ { print $1 }' /etc/hosts | sort -u)
+    set -l ips (awk '$2 ~ /^av-/ && $1 ~ /^[0-9A-Fa-f:.]+$/ { print $1 }' /etc/hosts | sort -u)
     if test (count $ips) -eq 0
-        echo 'в /etc/hosts нет строк avpnov-*' >&2
+        echo 'в /etc/hosts нет строк av-*' >&2
         return 1
     end
 

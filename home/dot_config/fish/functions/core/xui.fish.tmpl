@@ -5,7 +5,7 @@ function xui --description 'Панель 3x-ui мастера через ssh-т�
     or return
 
     set -l port 1337
-    set -l master avpnov-main
+    set -l master av-main
     set -l base_path {{ keepassxcAttribute "ALESHAVPNOV" "XUI-PANEL-PATH" }}
 
     if set -q _flag_close
@@ -22,7 +22,7 @@ function xui --description 'Панель 3x-ui мастера через ssh-т�
                 echo "в /etc/hosts нет $master" >&2
                 return 1
             end
-            set jump -J $_flag_jump -o HostName=$ip
+            set jump -J $_flag_jump -o HostName=$ip -o HostKeyAlias=$master
         end
         ssh -f -N -o ExitOnForwardFailure=yes $jump -L $port:127.0.0.1:$port $master
         or return

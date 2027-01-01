@@ -4,7 +4,9 @@ function srv.pick
     # Configs are what I go there for, and it keeps pickers off the remote root
     test -n "$subdir"; or set subdir etc
 
-    set -l hosts (string replace -rf '^\s*Host\s+' '' <$HOME/.ssh/config | string split ' ' | string match -v '*\**')
+    set -l hosts (for config in ~/.ssh/config ~/.ssh/{av,git,projects,legacy}/config
+        test -f "$config"; and string replace -rf '^\s*Host\s+' '' <"$config"
+    end | string split ' ' | string match -v '*\**' | awk '!seen[$0]++')
 
     if test (count $hosts) -eq 0
         echo "srv.pick: no hosts in ~/.ssh/config" >&2

@@ -1,0 +1,4 @@
+Host *
+    ControlMaster auto
+    ControlPath ~/.ssh/cm/sockets/%C
+    ControlPersist 10m

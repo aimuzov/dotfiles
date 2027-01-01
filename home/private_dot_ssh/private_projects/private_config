@@ -1,0 +1,7 @@
+Host projects
+	User root
+	UserKnownHostsFile ~/.ssh/projects/known_hosts
+	StrictHostKeyChecking yes
+	UpdateHostKeys no
+	IdentityFile ~/.ssh/projects/projects
+	IdentitiesOnly yes

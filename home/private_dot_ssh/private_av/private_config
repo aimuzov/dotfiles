@@ -1,0 +1,10 @@
+Host av-main av-ru-1 av-nl-1 av-de-1 av-us-1
+    UserKnownHostsFile ~/.ssh/av/known_hosts
+    StrictHostKeyChecking yes
+    UpdateHostKeys no
+
+Host av-*
+    User root
+    Port 22
+    IdentityFile ~/.ssh/av/%n
+    IdentitiesOnly yes

@@ -1,0 +1,9 @@
+Host github.com
+	HostName ssh.github.com
+	Port 443
+	IdentityFile ~/.ssh/github
+	IdentitiesOnly yes
+
+Host gitlab.com
+	IdentityFile ~/.ssh/gitlab
+	IdentitiesOnly yes
