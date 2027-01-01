@@ -28,7 +28,7 @@ func TestBotPathRoundTrip(t *testing.T) {
 	if _, err := encoded("master/SOUL.md", 0666); err == nil {
 		t.Fatal("unrepresentable mode")
 	}
-	for _, rel := range []string{"master/../SOUL.md", "other/MEMORY.md", "master/AGENTS.md", "master/memory/session.md", "master/memory/journal/2026-13.md", "master/skills/.internal/SKILL.md", "master/skills/demo/credentials.json", "master/skills/demo/.env", "master/skills/demo/id_ed25519", "master/skills/demo/private_x.sh", "master/skills/demo/run_script.sh", "master/skills/demo/sessions/log.md", "master/skills/demo/node_modules/x.js"} {
+	for _, rel := range []string{"master/../SOUL.md", "other_unsafe/MEMORY.md", "master/AGENTS.md", "master/memory/session.md", "master/memory/journal/2026-13.md", "master/skills/.internal/SKILL.md", "master/skills/demo/credentials.json", "master/skills/demo/.env", "master/skills/demo/id_ed25519", "master/skills/demo/private_x.sh", "master/skills/demo/run_script.sh", "master/skills/demo/sessions/log.md", "master/skills/demo/node_modules/x.js"} {
 		if _, err := encoded(rel, 0644); err == nil {
 			t.Errorf("allowed %s", rel)
 		}
@@ -50,12 +50,13 @@ func TestBotStoragePolicy(t *testing.T) {
 		}
 	}
 	for _, file := range []string{
+		"master/profile.json", "master/encrypted_profile.json.age", "master/bot.json",
 		"master/MEMORY.md", "master/private_MEMORY.md", "master/memory/journal/2027-01.md",
 		"master/memory/journal/executable_2027-01.md", "master/memory/SOUL.md",
 		"master/encrypted_SOUL.md", "master/SOUL.md.age", "master/private_encrypted_SOUL.md.age",
 		"master/skills/demo/MEMORY.md", "master/skills/demo/memory/log.md",
 		"master/skills/run_trap/SKILL.md", "master/skills/demo/a.tmpl/SKILL.md",
-		"master/skills/demo/.env", "master/skills/demo/credentials.json", "other/SOUL.md",
+		"master/skills/demo/.env", "master/skills/demo/credentials.json", "other_unsafe/SOUL.md",
 	} {
 		if _, _, err := decoded(file); err == nil || publicFile(file) {
 			t.Errorf("allowed %q", file)
@@ -79,7 +80,7 @@ func TestBotInventory(t *testing.T) {
 	if err := os.Symlink(t.TempDir(), filepath.Join(dir, "master/.agents")); err != nil {
 		t.Fatal(err)
 	}
-	files, err := inventory(dir, false)
+	files, err := inventory(dir, false, localBots{"master": []byte("fixture")})
 	if err != nil || len(files) != 3 || files[journal] != journal || files[skill] != skill || files["master/SOUL.md"] == "" {
 		t.Fatalf("files %v, %v", files, err)
 	}
@@ -88,7 +89,7 @@ func TestBotInventory(t *testing.T) {
 		if err := link(filepath.Join(dir, journal), dst); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := inventory(dir, false); err == nil {
+		if _, err := inventory(dir, false, localBots{"master": []byte("fixture")}); err == nil {
 			t.Fatal("allowed linked file")
 		}
 		if err := os.Remove(dst); err != nil {
@@ -98,7 +99,7 @@ func TestBotInventory(t *testing.T) {
 	if err := os.Symlink(t.TempDir(), filepath.Join(dir, "master/skills/external")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := inventory(dir, false); err == nil {
+	if _, err := inventory(dir, false, localBots{"master": []byte("fixture")}); err == nil {
 		t.Fatal("allowed linked directory")
 	}
 }
@@ -113,14 +114,14 @@ func TestBotSourceInventory(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, good), nil, 0644); err != nil {
 			t.Fatal(err)
 		}
-		files, err := inventory(dir, true)
+		files, err := inventory(dir, true, nil)
 		if err != nil || files["master/SOUL.md"] != good {
 			t.Fatalf("source %v %v", files, err)
 		}
 		if err := os.WriteFile(filepath.Join(dir, "master", extra), nil, 0644); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := inventory(dir, true); err == nil {
+		if _, err := inventory(dir, true, nil); err == nil {
 			t.Errorf("allowed %s", extra)
 		}
 	}

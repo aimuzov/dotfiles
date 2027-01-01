@@ -19,14 +19,6 @@ var (
 	sensitiveName = regexp.MustCompile(`(^|[._-])(cache|credentials?|keys?|tokens?|sessions?|secrets?|passwords?|auth|env|id_rsa|id_ed25519|node_modules|venv|bot|agents|claude|memory|soul|keychain|cookies?|history|sqlite|pem|p12|pfx|kdbx)([._-]|$)`)
 )
 
-func knownBot(name string) bool {
-	switch name {
-	case "master", "alesha-vepenov", "telegram-assistant", "macbook-manager":
-		return true
-	}
-	return false
-}
-
 func skillPart(name string) bool {
 	lower := strings.ToLower(name)
 	return skillName.MatchString(name) && !reservedName.MatchString(lower) && !sensitiveName.MatchString(lower) &&
@@ -34,7 +26,7 @@ func skillPart(name string) bool {
 }
 
 func botDir(parts []string) bool {
-	if !knownBot(parts[0]) {
+	if !botSlug.MatchString(parts[0]) {
 		return false
 	}
 	if len(parts) == 1 {
@@ -65,7 +57,7 @@ func allowedFile(rel string) bool {
 	}
 	name := parts[n-1]
 	if n == 2 {
-		return name == "SOUL.md" || name == "MEMORY.md"
+		return name == guide || name == "SOUL.md" || name == "MEMORY.md"
 	}
 	if n < 4 {
 		return false
@@ -99,7 +91,7 @@ func legacyPath(rel string, mode os.FileMode) (string, error) {
 }
 
 func sourcePath(rel string, mode os.FileMode, encrypted bool) (string, error) {
-	if !allowedFile(rel) {
+	if !allowedFile(rel) || (path.Base(rel) == guide && strings.Count(rel, "/") == 1 && mode != 0600) {
 		return "", errBotPath
 	}
 	dir, name := path.Split(rel)
@@ -151,7 +143,7 @@ func decoded(file string) (string, os.FileMode, error) {
 	return rel, mode, nil
 }
 
-func inventory(dir string, sourceTree bool) (map[string]string, error) {
+func inventory(dir string, sourceTree bool, bots localBots) (map[string]string, error) {
 	result := make(map[string]string)
 	info, err := os.Lstat(dir)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -174,6 +166,20 @@ func inventory(dir string, sourceTree bool) (map[string]string, error) {
 			return nil
 		}
 		parts := strings.Split(file, "/")
+		if !sourceTree && len(parts) == 1 {
+			if bots[file] == nil {
+				if d.IsDir() {
+					return fs.SkipDir
+				}
+				return nil
+			}
+			if !d.IsDir() {
+				return errBotPath
+			}
+		}
+		if !sourceTree && len(parts) == 2 && parts[1] == guide {
+			return nil
+		}
 		if d.IsDir() {
 			if botDir(parts) {
 				return nil

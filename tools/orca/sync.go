@@ -63,11 +63,19 @@ func run(o options) error {
 	} else if !os.IsNotExist(err) {
 		return err
 	}
-	current, err := inventory(live, false)
+	bots, err := discover(home)
 	if err != nil {
 		return err
 	}
-	saved, err := inventory(source, true)
+	current, err := inventory(live, false, bots)
+	if err != nil {
+		return err
+	}
+	for folder := range bots {
+		rel := folder + "/" + guide
+		current[rel] = rel
+	}
+	saved, err := inventory(source, true, nil)
 	if err != nil {
 		return err
 	}
@@ -93,7 +101,20 @@ func run(o options) error {
 			}
 		}
 	}
+	if o.action == "sync" {
+		for rel := range baseline {
+			if saved[rel] == "" {
+				return errors.New("missing previous Orca backup")
+			}
+		}
+	}
 	if o.migrate {
+		for rel := range saved {
+			folder, _, _ := strings.Cut(rel, "/")
+			if bots[folder] == nil {
+				return errBotPath
+			}
+		}
 		if err := migrateCopies(key, live, saved, baseline); err != nil {
 			return err
 		}
@@ -126,6 +147,10 @@ func run(o options) error {
 		if current[rel] == "" {
 			fmt.Println("missing-live", rel)
 			if rel == o.create {
+				folder, tail, _ := strings.Cut(rel, "/")
+				if tail == guide || bots[folder] == nil {
+					return errBotPath
+				}
 				if err := scan(plain); err != nil {
 					return err
 				}
@@ -140,15 +165,11 @@ func run(o options) error {
 			fmt.Println("protected", rel)
 			continue
 		}
-		data, err := readRegular(path)
+		data, perm, err := bots.snapshot(live, rel)
 		if err != nil {
 			return err
 		}
-		st, err := os.Lstat(path)
-		if err != nil {
-			return err
-		}
-		target, err := encoded(rel, st.Mode().Perm())
+		target, err := encoded(rel, perm)
 		if err != nil {
 			return err
 		}
@@ -202,20 +223,26 @@ func run(o options) error {
 		return errors.New("конфликт, синхронизация отменена")
 	}
 	// Recheck snapshots after scanning, before publishing or handing anything to Git.
+	fresh, err := discover(home)
+	if err != nil {
+		return err
+	}
+	if !maps.EqualFunc(bots, fresh, bytes.Equal) {
+		return errors.New("bot profile changed during sync")
+	}
 	for name, cipher := range files {
 		enc := strings.TrimPrefix(name, source+"/")
 		rel, mode, err := decoded(enc)
 		if err != nil {
 			return err
 		}
-		path := filepath.Join(live, rel)
-		data, err := readRegular(path)
+
+		data, perm, err := fresh.snapshot(live, rel)
 		if err != nil {
 			return err
 		}
 		check, err := unpack(key, enc, cipher)
-		info, e := os.Lstat(path)
-		if err != nil || e != nil || info.Mode().Perm() != mode || !bytes.Equal(check, data) {
+		if err != nil || perm != mode || !bytes.Equal(check, data) {
 			return errors.New("живой файл изменился")
 		}
 		old, changed := changes[rel]

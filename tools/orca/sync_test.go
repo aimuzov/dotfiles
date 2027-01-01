@@ -41,6 +41,7 @@ func TestRoundTrip(t *testing.T) {
 	key := ".config/age/chezmoi.key"
 	mustOK(t, os.MkdirAll(filepath.Dir(key), 0700))
 	mustOK(t, exec.Command("age-keygen", "-o", key).Run())
+	botFixture(t, dir, "master")
 	const rel = "master/skills/demo/scripts/run.sh"
 	live := ".orca/bots/" + rel
 	mustOK(t, os.MkdirAll(filepath.Dir(live), 0700))
@@ -56,6 +57,15 @@ func TestRoundTrip(t *testing.T) {
 	mustOK(t, run(sync))
 	enc := source + "/master/skills/demo/scripts/executable_run.sh"
 	original := readTest(t, enc)
+	profileCopy := readTest(t, source+"/master/encrypted_private_profile.json.age")
+	plain, err := decrypt(key, profileCopy)
+	mustOK(t, err)
+	if !bytes.Contains(plain, []byte("Projects/demo")) || bytes.Contains(plain, []byte("off-limits")) {
+		t.Fatal("profile projection")
+	}
+	if run(options{action: "restore", create: "master/profile.json"}) == nil {
+		t.Fatal("wrote profile guide")
+	}
 	mustOK(t, run(sync))
 	if !bytes.Equal(original, readTest(t, enc)) {
 		t.Fatal("idempotence")
@@ -123,6 +133,7 @@ func TestMigration(t *testing.T) {
 	key := identityPath(dir)
 	mustOK(t, os.MkdirAll(filepath.Dir(key), 0700))
 	mustOK(t, exec.Command("age-keygen", "-o", key).Run())
+	botFixture(t, dir, "master", "telegram-assistant", "macbook-manager", "alesha-vepenov")
 	const skill = "master/skills/demo/scripts/run.sh"
 	const soul = "master/SOUL.md"
 	live := filepath.Join(dir, ".orca/bots")
