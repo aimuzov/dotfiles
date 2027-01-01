@@ -14,6 +14,8 @@ import (
 	"maps"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -76,12 +78,17 @@ var kinds = map[string]string{
 type settings map[string]any
 
 func read(name string) (settings, error) {
-	raw, err := exec.Command("/usr/bin/defaults", "export", name, "-").Output()
+	raw, err := defaults("export", name, "-")
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", name, err)
 	}
+	return decode(raw)
+}
+
+func decode(raw []byte) (settings, error) {
 	var root struct {
-		Dict struct {
+		XMLName xml.Name `xml:"plist"`
+		Dict    *struct {
 			Entries []struct {
 				XMLName xml.Name
 				Text    string `xml:",chardata"`
@@ -90,6 +97,9 @@ func read(name string) (settings, error) {
 	}
 	if err := xml.Unmarshal(raw, &root); err != nil {
 		return nil, err
+	}
+	if root.Dict == nil {
+		return nil, errors.New("missing plist dictionary")
 	}
 	out := settings{}
 	entries := root.Dict.Entries
@@ -102,15 +112,19 @@ func read(name string) (settings, error) {
 			continue
 		}
 		v := entries[i+1]
+		if _, exists := out[key]; exists {
+			return nil, fmt.Errorf("duplicate preference %s", key)
+		}
+		typeName := map[string]string{"string": "string", "integer": "int", "real": "float", "data": "data", "true": "bool", "false": "bool"}[v.XMLName.Local]
+		if typeName != kinds[key] {
+			return nil, fmt.Errorf("unexpected plist type for %s", key)
+		}
 		switch v.XMLName.Local {
 		case "string":
 			out[key] = v.Text
 		case "true", "false":
 			out[key] = v.XMLName.Local == "true"
 		case "real", "integer":
-			if (v.XMLName.Local == "real") != (kinds[key] == "float") {
-				return nil, fmt.Errorf("unexpected numeric type for %s", key)
-			}
 			out[key] = json.Number(v.Text)
 		case "data":
 			data, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(v.Text), ""))
@@ -122,6 +136,9 @@ func read(name string) (settings, error) {
 			decoder.UseNumber()
 			if err := decoder.Decode(&themes); err != nil {
 				return nil, err
+			}
+			if _, ok := themes.([]any); !ok {
+				return nil, errors.New("expected a list of Rex themes")
 			}
 			out[key] = themes
 		default:
@@ -207,6 +224,49 @@ func validate(values settings) error {
 }
 
 func apply(name string, raw []byte) error {
+	return applyWith(name, raw, defaults)
+}
+
+func defaults(args ...string) ([]byte, error) {
+	return exec.Command("/usr/bin/defaults", args...).Output()
+}
+
+func backup(raw []byte) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(home, "Library/Application Support/com.superlogical.rex/chezmoi-backups")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", err
+	}
+	info, err := os.Lstat(dir)
+	if err != nil || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
+		return "", errors.New("expected private Rex backup directory")
+	}
+	f, err := os.CreateTemp(dir, "preferences-*.plist")
+	if err != nil {
+		return "", err
+	}
+	if _, err = f.Write(raw); err == nil {
+		err = f.Sync()
+	}
+	closeErr := f.Close()
+	if err = errors.Join(err, closeErr); err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	return f.Name(), nil
+}
+
+type change struct {
+	key, next string
+	previous  *string
+}
+
+type defaultsCommand func(...string) ([]byte, error)
+
+func applyWith(name string, raw []byte, command defaultsCommand) error {
 	var values settings
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
@@ -216,21 +276,94 @@ func apply(name string, raw []byte) error {
 	if err := validate(values); err != nil {
 		return err
 	}
-	current, err := read(name)
+	before, err := command("export", name, "-")
+	if err != nil {
+		return fmt.Errorf("read %s: %w", name, err)
+	}
+	current, err := decode(before)
 	if err != nil {
 		return err
 	}
-	for _, key := range slices.Sorted(maps.Keys(values)) {
-		arg, _ := argument(key, values[key])
-		previous, err := argument(key, current[key])
-		if err == nil && previous == arg {
-			continue
+
+	// Theme IDs refer to entries in the same list. Keep the local set together.
+	if local, ok := current["Workspace.customThemes"].([]any); ok && len(local) > 0 {
+		for _, key := range []string{"Workspace.customThemes", "Workspace.darkThemeID", "Workspace.lightThemeID"} {
+			delete(values, key)
 		}
-		if err := exec.Command("/usr/bin/defaults", "write", name, key, "-"+kinds[key], arg).Run(); err != nil {
-			return fmt.Errorf("write %s: %w", key, err)
+	}
+	if _, ok := current["Workspace.terminalStartupCommand"]; ok {
+		delete(values, "Workspace.terminalStartupCommand")
+	}
+
+	var changes []change
+	for _, key := range slices.Sorted(maps.Keys(values)) {
+		arg, err := argument(key, values[key])
+		if err != nil {
+			return err
+		}
+		item := change{key: key, next: arg}
+		if old, ok := current[key]; ok {
+			previous, err := argument(key, old)
+			if err != nil {
+				return err
+			}
+			item.previous = &previous
+			if previous == arg {
+				continue
+			}
+		}
+		changes = append(changes, item)
+	}
+	if len(changes) == 0 {
+		return nil
+	}
+	path, err := backup(before)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "Rex: saved preferences to", path)
+	for i, item := range changes {
+		key := item.key
+		if _, err := command("write", name, key, "-"+kinds[key], item.next); err != nil {
+			if restoreErr := rollback(command, name, changes[:i+1], current, values); restoreErr != nil {
+				return fmt.Errorf("write %s: %w; restore failed: %w; backup: %s", key, err, restoreErr, path)
+			}
+			return fmt.Errorf("write %s: %w; restored previous preferences", key, err)
 		}
 	}
 	return nil
+}
+
+// defaults import merges dictionaries, so it cannot undo newly created keys.
+func rollback(command defaultsCommand, name string, changes []change, before, wanted settings) error {
+	raw, err := command("export", name, "-")
+	if err != nil {
+		return err
+	}
+	now, err := decode(raw)
+	if err != nil {
+		return err
+	}
+	var failures []error
+	for _, item := range slices.Backward(changes) {
+		key := item.key
+		if reflect.DeepEqual(now[key], before[key]) {
+			continue
+		}
+		if !reflect.DeepEqual(now[key], wanted[key]) {
+			failures = append(failures, fmt.Errorf("%s changed during apply", key))
+			continue
+		}
+		if item.previous != nil {
+			_, err = command("write", name, key, "-"+kinds[key], *item.previous)
+		} else {
+			_, err = command("delete", name, key)
+		}
+		if err != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", key, err))
+		}
+	}
+	return errors.Join(failures...)
 }
 
 func run(export bool) error {

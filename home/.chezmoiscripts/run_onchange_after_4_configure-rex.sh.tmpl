@@ -1,0 +1,30 @@
+{{- $bin := "Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS" -}}
+{{- if and (eq .chezmoi.os "darwin") (stat (joinPath .chezmoi.destDir $bin "rex")) -}}
+#!/bin/sh
+# vi: syntax=sh
+set -eu
+
+# settings: {{ joinPath .chezmoi.workingTree "tools/rex/settings.json" | include | sha256sum }}
+# tool: {{ joinPath .chezmoi.workingTree "tools/rex/main.go" | include | sha256sum }}
+cd {{ .chezmoi.workingTree | shellQuote }}
+mise_bin={{ .miseBinPath | shellQuote }}
+rex_macos="$HOME/{{ $bin }}"
+test -x "$rex_macos/rex"
+
+data=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+link="$data/installs/http-rex/bundled"
+config=${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/rex.toml
+if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+  "$mise_bin" link http:rex@bundled "$rex_macos"
+fi
+if [ "$link" -ef "$rex_macos" ]; then
+  if [ ! -e "$config" ] && [ ! -L "$config" ]; then
+    mkdir -p "$(dirname "$config")"
+    (set -C; printf '%s\n' '[tools]' '"http:rex" = "bundled"' > "$config")
+  fi
+else
+  echo "Rex: keeping existing mise installation at $link" >&2
+fi
+go_bin=$("$mise_bin" which go)
+exec "$go_bin" run ./tools/rex/main.go
+{{ end -}}
