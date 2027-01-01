@@ -1,0 +1,93 @@
+{
+  "Workspace.activityGrouping": "none",
+  "Workspace.animationStyle": "default",
+  "Workspace.appearance": "light",
+  "Workspace.cursorShader": "none",
+  "Workspace.cursorShadersEnabled": false,
+  "Workspace.customThemes": [
+    {
+      "appearance": "light",
+      "createdAt": 123.5,
+      "id": "test-light",
+      "name": "Imported Theme",
+      "palette": {
+        "ansi": [
+          {
+            "alpha": 1,
+            "blue": 0.25,
+            "colorSpace": "sRGB",
+            "green": 0.5,
+            "red": 0
+          }
+        ]
+      },
+      "source": {
+        "ghosttyFile": {
+          "fileName": "catppuccin-latte.conf"
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "createdAt": 456,
+      "id": "test-dark",
+      "name": "Imported Theme 2",
+      "palette": {
+        "paletteBase": {
+          "0": {
+            "alpha": 1,
+            "blue": 0,
+            "green": 0,
+            "red": 0
+          }
+        },
+        "paletteGenerate": true
+      },
+      "source": {
+        "ghosttyFile": {
+          "fileName": "catppuccin-macchiato.conf"
+        }
+      }
+    }
+  ],
+  "Workspace.darkThemeID": "test-dark",
+  "Workspace.experiments.isAdvancedAppearanceEnabled": true,
+  "Workspace.experiments.terminalGridAnchor": "center",
+  "Workspace.experiments.usesNewQuickSwitcher": false,
+  "Workspace.floatingTaskbarCorner": "topLeft",
+  "Workspace.interfaceStyle": "default",
+  "Workspace.lightThemeID": "test-light",
+  "Workspace.paneDensity": "compact",
+  "Workspace.paneHeaderVisibility": "always",
+  "Workspace.showsActivePaneBorder": true,
+  "Workspace.showsPaneHeaders": false,
+  "Workspace.sidebarPosition": "left",
+  "Workspace.tabBarEdge": "top",
+  "Workspace.tabIconTintMode": "none",
+  "Workspace.tabStyle": "default",
+  "Workspace.terminalBoldBrightColors": "always",
+  "Workspace.terminalCellHeightPercent": 110,
+  "Workspace.terminalCharacterSpacing": "normal",
+  "Workspace.terminalCursorBlinkIntervalMilliseconds": 450,
+  "Workspace.terminalCursorBlinkUsesCustomInterval": true,
+  "Workspace.terminalCursorRounded": false,
+  "Workspace.terminalCursorStyle": "block",
+  "Workspace.terminalCursorStyleForced": true,
+  "Workspace.terminalCursorThickness": 1.5,
+  "Workspace.terminalFontName": "Test Mono",
+  "Workspace.terminalFontPointSize": 13,
+  "Workspace.terminalFontSmoothing": true,
+  "Workspace.terminalImproveTextContrast": false,
+  "Workspace.terminalPaddingColor": "background",
+  "Workspace.terminalPaddingX": 4,
+  "Workspace.terminalPaddingY": 6,
+  "Workspace.terminalSmoothCursorMovement": true,
+  "Workspace.terminalSmoothScrolling": false,
+  "Workspace.terminalStartupCommand": "/usr/bin/env /opt/homebrew/bin/mise exec aqua:fish-shell/fish-shell -- fish --login --interactive",
+  "Workspace.terminalUseThemePalette": true,
+  "Workspace.terminalUsesBoldFace": true,
+  "Workspace.terminalUsesDisplayP3": false,
+  "Workspace.terminalUsesItalicFace": false,
+  "Workspace.tintsPanesWithProgramBackground": true,
+  "Workspace.toolbarBehavior": "default"
+}
