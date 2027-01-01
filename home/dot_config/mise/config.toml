@@ -5,6 +5,7 @@
 "core:ruby" = "asdf:asdf-vm/asdf-ruby"
 
 [tools]
+age = "1.4.0"
 "core:bun" = "latest"
 "core:cmake" = "latest"
 "core:go" = "latest"

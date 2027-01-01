@@ -10,12 +10,19 @@ Projects/**/.mcp.json
 # Submodule home/Projects (приватный репо): мета-файлы не разворачиваем в ~/Projects
 Projects/README.md
 
-# Submodule home/dot_ssh (приватный репо): мета-файлы не разворачиваем в ~/.ssh
-.ssh/README.md
-
 # Submodule home/dot_local/share/private_gnupg (приватный репо): мета-файлы не разворачиваем в ~/.local/share/gnupg
 .local/share/gnupg/README.md
 
 {{- if ne .chezmoi.os "darwin" }}
 **
 {{- end }}
+
+# Local Orca bots use a separate, explicit restore (docs/orca-bots.md).
+.orca
+.orca/**
+
+# Restore the key explicitly. Never render it in ordinary diff or status.
+{{ if or (ne .chezmoi.command "apply") (ne (env "ORCA_RESTORE_KEY") "1") .chezmoi.flags.dryRun (regexMatch `(^| )(-[^ -]*v|--verbose|--debug)` (join " " .chezmoi.args)) }}
+.config/age
+.config/age/**
+{{ end }}
