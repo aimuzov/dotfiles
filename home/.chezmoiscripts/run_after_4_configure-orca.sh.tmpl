@@ -1,0 +1,9 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# vi: syntax=sh
+set -eu
+
+# Retry on the next apply if Orca was running or had no profile yet.
+cd {{ .chezmoi.workingTree | quote }}
+exec {{ .miseBinPath | quote }} run orca:apply
+{{ end -}}

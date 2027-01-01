@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"syscall"
 )
 
 func main() {
@@ -19,7 +20,7 @@ func dispatch(args []string) error {
 	if filepath.Base(args[0]) == "pre-commit" {
 		return checkStaged()
 	}
-	usage := errors.New("usage: orca-config {status|sync|restore|pre-commit|install-hook}")
+	usage := errors.New("usage: orca-config {status|sync|restore|pre-commit|install-hook|export|apply}")
 	if len(args) < 2 {
 		return usage
 	}
@@ -29,6 +30,10 @@ func dispatch(args []string) error {
 			return checkStaged()
 		case "install-hook":
 			return installHook()
+		case "apply", "export":
+			old := syscall.Umask(0077)
+			defer syscall.Umask(old)
+			return settingsCommand(args[1] == "export")
 		case "-h", "--help":
 			fmt.Println(usage)
 			return nil
