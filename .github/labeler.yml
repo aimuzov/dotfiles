@@ -50,8 +50,7 @@ ci:
 docs:
   - changed-files:
       - any-glob-to-any-file:
-          - "docs/**"
-          - "*.md"
+          - "**/*.md"
 
 chezmoi:
   - changed-files:

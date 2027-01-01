@@ -54,7 +54,7 @@ depends = ["lint:fish", "lint:shellcheck"]
 [tasks."lint:markdown"]
 tools = { node = "24.23.0", "npm:markdownlint-cli" = "0.50.1" }
 shell = "bash -o pipefail -c"
-run = "git ls-files -coz --exclude-standard -- '*.md' | xargs -0 markdownlint --config .markdownlint.yml --"
+run = "git ls-files -coz --exclude-standard -- '*.md' | xargs -0 -r markdownlint --config .markdownlint.yml --"
 
 [tasks."lint:lua"]
 tools = { stylua = "2.0.2" }
