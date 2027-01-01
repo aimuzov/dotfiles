@@ -46,6 +46,7 @@ func TestRoundTrip(t *testing.T) {
 	mustOK(t, os.MkdirAll(filepath.Dir(live), 0700))
 	write := func(s string) { mustOK(t, os.WriteFile(live, []byte(s), 0755)) }
 	write("echo demo\n")
+	mustOK(t, os.Chmod(live, 0755))
 	sync := options{action: "sync"}
 	restore := options{action: "restore", create: rel}
 	mustOK(t, run(options{action: "status"}))
