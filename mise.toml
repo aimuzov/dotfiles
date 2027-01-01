@@ -1,6 +1,7 @@
 [tasks."orca:export"]
+depends = ["orca:build"]
 description = "Export managed Orca preferences and macOS shortcuts to dotfiles"
-run = "go run ./tools/orca/main.go -export"
+run = ".git/orca-config export"
 
 [tasks."rex:export"]
 description = "Export managed Rex preferences on macOS"
@@ -92,3 +93,8 @@ run = "go -C tools/orca build -buildvcs=false -o ../../.git/orca-config ."
 description = "Install the local Orca Git hook"
 depends = ["orca:build"]
 run = ".git/orca-config install-hook"
+
+[tasks."orca:apply"]
+description = "Apply managed Orca preferences"
+depends = ["orca:build"]
+run = ".git/orca-config apply"
