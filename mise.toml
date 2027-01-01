@@ -7,21 +7,19 @@ description = "Export managed Rex preferences on macOS"
 run = "go run ./tools/rex/main.go -export"
 
 [tasks.test]
-description = "Test Orca, Rex and Claude Attribution on macOS"
+description = "Test Orca and Rex on macOS"
 tools = { go = "1.27.4" }
 run = [
   "go test -race -cover ./tools/orca/*.go",
   "go test -race -cover ./tools/rex/*.go",
-  "go test -race -cover ./tools/claude-attribution/*.go",
 ]
 
 [tasks."lint:go"]
-description = "Vet Orca, Rex and Claude Attribution on macOS"
+description = "Vet Orca and Rex on macOS"
 tools = { go = "1.27.4" }
 run = [
   "go vet ./tools/orca/*.go",
   "go vet ./tools/rex/*.go",
-  "go vet ./tools/claude-attribution/*.go",
 ]
 
 [tasks."lint:fish"]

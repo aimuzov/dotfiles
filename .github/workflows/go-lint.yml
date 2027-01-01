@@ -6,7 +6,6 @@ on:
     paths:
       - "tools/orca/**"
       - "tools/rex/**"
-      - "tools/claude-attribution/**"
       - "mise.toml"
       - ".github/workflows/go-lint.yml"
   pull_request:
@@ -14,7 +13,6 @@ on:
     paths:
       - "tools/orca/**"
       - "tools/rex/**"
-      - "tools/claude-attribution/**"
       - "mise.toml"
       - ".github/workflows/go-lint.yml"
 
@@ -25,7 +23,6 @@ concurrency:
 jobs:
   go:
     name: Go vet and tests
-    # Claude Attribution использует поле Ctimespec из Darwin syscall.Stat_t.
     runs-on: macos-15
 
     steps:
