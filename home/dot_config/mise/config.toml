@@ -56,7 +56,7 @@ age = "1.4.0"
 "github:aimuzov/proxray" = "latest"
 "github:so-fancy/diff-so-fancy" = "latest"
 "github:spicetify/cli" = { version = "latest", exe = "spicetify" }
-"github:stablyai/orca" = { version = "latest", asset_pattern = "Orca-*-arm64-mac.zip", strip_components = 0, postinstall = "orca skills install --all" }
+"github:stablyai/orca" = { version = "latest", asset_pattern = "Orca-*-arm64-mac.zip", bin_path = "Orca.app/Contents/Resources/bin", postinstall = "orca skills install --all" }
 "github:zdyxry/tokui" = "latest"
 
 "gitlab:gitlab-org/cli" = "latest"
