@@ -5,13 +5,13 @@
 
 # /etc/hosts лежит вне $HOME, файлом chezmoi им не управляет. Скрипт
 # заменяет в нём только блок между маркерами, а localhost и записи
-# других программ не трогает. Адреса VPS берутся из KeePassXC.
+# других программ не трогает. Адреса VPS хранятся в hosts-block.age.
 # Хэш перезапускает скрипт при любой смене блока:
-# {{ includeTemplate "hosts-block.tmpl" . | sha256sum }}
+# {{ $block := include ".chezmoitemplates/hosts-block.age" | decrypt }}{{ $block | sha256sum }}
 
 set -l begin '# BEGIN chezmoi'
 set -l end '# END chezmoi'
-set -l block (string split -n \n -- '{{ includeTemplate "hosts-block.tmpl" . }}')
+set -l block (string split -n \n -- '{{ $block }}')
 
 # Вне маркеров вырезаются и записи aleshavpnov-vps-*: до появления блока
 # они лежали в файле россыпью и иначе задвоились бы.
